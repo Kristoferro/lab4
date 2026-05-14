@@ -1,0 +1,119 @@
+﻿@page "/weather"
+@rendermode InteractiveServer
+
+<PageTitle>Weather</PageTitle>
+
+<h1>Weather</h1>
+
+<p>This component demonstrates showing data.</p>
+
+@if (forecasts == null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <input class="form-control mb-3" @oninput="@Input" placeholder="Filtruj po opisie (Summary)..." />
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Temp. (C)</th>
+                <th>Temp. (F)</th>
+                <th>Summary</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var forecast in forecasts)
+            {
+                <tr>
+                    <td>@forecast.Date.ToShortDateString()</td>
+                    <td>@forecast.TemperatureC</td>
+                    <td>@forecast.TemperatureF</td>
+                    <td>@forecast.Summary</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <p>Number of warm days: @warmDays</p>
+
+    <button class="btn btn-primary" @onclick="WarmDaysFilter">Filtruj > 15°C</button>
+    <button class="btn btn-secondary" @onclick="Restore">Restore</button>
+}
+
+@code {
+    private WeatherForecast[]? forecasts;
+    private WeatherForecast[]? allForecasts;
+    private int warmDays = 0;
+    
+    protected override async Task OnInitializedAsync()
+    {
+        await Task.Delay(500);
+
+        var startDate = DateOnly.FromDateTime(DateTime.Now);
+        
+        // generowanie losowych danych pogodowych
+        allForecasts = Enumerable.Range(1, 10).Select(index => 
+        {
+            var temp = Random.Shared.Next(-20, 55);
+            return new WeatherForecast
+            {
+                Date = startDate.AddDays(index),
+                TemperatureC = temp,
+                Summary = GetSummary(temp)
+            };
+        }).ToArray();
+
+        forecasts = allForecasts;
+        
+       
+        warmDays = allForecasts.Count(f => f.TemperatureC > 15);
+    }
+    // filtrowanie dni z temperatura powyzej 15 stopni
+    private void WarmDaysFilter()
+    {
+        if (allForecasts != null)
+        {
+            forecasts = allForecasts.Where(f => f.TemperatureC > 15).ToArray();
+        }
+    }
+    // powrot do wszystkich danych
+    private void Restore()
+    {
+        forecasts = allForecasts;
+    }
+    // filtrowanie po opisie (Summary) na podstawie inputa
+    private void Input(ChangeEventArgs arg)
+    {
+        var text = arg.Value?.ToString();
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            forecasts = allForecasts;
+        }
+        else if (allForecasts != null)
+        {
+            forecasts = allForecasts.Where(f => f.Summary != null && f.Summary.Contains(text, StringComparison.OrdinalIgnoreCase)).ToArray();
+        }
+    }
+
+    private string GetSummary(int temp)
+    {
+        if (temp < 0) return "Freezing";
+        if (temp < 10) return "Chilly";
+        if (temp < 15) return "Cool";
+        if (temp < 22) return "Mild";
+        if (temp < 28) return "Warm";
+        if (temp < 35) return "Hot";
+        return "Scorching";
+    }
+    
+    private class WeatherForecast
+    {
+        public DateOnly Date { get; set; }
+        public int TemperatureC { get; set; }
+        public string? Summary { get; set; }
+        public int TemperatureF => 32 + (int)(TemperatureC / 0.5556);
+    }
+}
