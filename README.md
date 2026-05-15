@@ -18,7 +18,7 @@ Integracja technologii uczenia maszynowego z aplikacją webową w celu klasyfika
 * **Wyniki:** Po przeanalizowaniu tekstu aplikacja zwraca odpowiednią etykietę (wraz z kolorowym alertem Bootstrap i emotikonami) oraz obliczoną **pewność modelu (Score/Probability)** w procentach.
 * **Nawigacja:** Podstrona zintegrowana z głównym menu bocznym, opatrzona odpowiednią ikoną z biblioteki Bootstrap Icons.
 
-## 🛠️ Technologie i narzędzia
+##  Technologie i narzędzia
 * **Język:** C# 12
 * **Framework:** .NET 8.0 (Long Term Support)
 * **Web:** ASP.NET Core Blazor (Interactive Server Render Mode)
